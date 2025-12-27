@@ -10,33 +10,30 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { UsersService } from './users.service';
 
 @Controller('users')
 export class UsersController {
-  /*
-  GET: users/:id
-  POST: users/:id ✅
-  PUT: users/:id
-  PATCH: users/:id
-  DELETE: users/:id
-*/
-
-  // type TUserInfo = {
-  //     name:string,
-  //     age:number,
-  //     nationality:string
-  // }
+  constructor(private readonly userService: UsersService) {}
   @Post()
   @HttpCode(300)
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  createUser(@Body() user: {}) {
-    return user;
+  createUser(
+    @Body()
+    user: {
+      name: string;
+      age: number;
+      nationality: string;
+      email: string;
+    },
+  ) {
+    return this.userService.createUser(user);
   }
 
   // GET: users
   @Get() //
   findAllUsers(@Query('role') role?: 'admin' | 'super-admin') {
-    return role;
+    return this.userService.findAllUsers(role);
   }
 
   // Must go above of dynamic route
@@ -49,13 +46,13 @@ export class UsersController {
   // GET: users/:id
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return { id };
+    return this.userService.findOne(+id);
   }
 
   @Patch(':id')
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   updOne(@Body() userInfo: {}, @Param('id') id: string) {
-    return { id, ...userInfo };
+    return this.userService.updateOne(+id, userInfo);
   }
 
   @Put()
@@ -65,6 +62,6 @@ export class UsersController {
 
   @Delete(':id')
   deleteUser(@Param('id') id: string) {
-    return { id };
+    return this.userService.deleteUser(+id);
   }
 }
